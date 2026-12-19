@@ -13,7 +13,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:ui-monospace,Menlo,Consolas,monospace}
-#game{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000;touch-action:none}
+#game{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000;touch-action:none;--gw:min(100vw,calc(100vh*16/9));width:var(--gw);height:calc(var(--gw)*9/16);--u:calc(var(--gw)/100)}
+@supports (height:100dvh){#game{--gw:min(100vw,calc(100dvh*16/9))}}
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
 #jz{position:absolute;left:0;bottom:0;width:50%;height:75%;touch-action:none}
 #base,#knob{position:absolute;border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%)}
@@ -27,6 +28,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #pause{left:calc(50% - var(--u)*9)}
 #mute{left:calc(50% + var(--u)*1)}
 #rot{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;background:#030708;color:#2fe39a;display:none;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:24px}
+@media (orientation:portrait){#rot{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -49,10 +51,7 @@ var gw=document.getElementById('game'),cv=document.getElementById('cv'),cx=cv.ge
 var jz=document.getElementById('jz'),baseEl=document.getElementById('base'),knobEl=document.getElementById('knob');
 var btn=document.getElementById('btn'),btn2=document.getElementById('btn2'),pauseEl=document.getElementById('pause'),muteEl=document.getElementById('mute'),rotEl=document.getElementById('rot');
 cx.imageSmoothingEnabled=false;
-var fitW=0,fitH=0;
-function fit(){var iw=innerWidth,ih=innerHeight;fitW=iw;fitH=ih;var w=Math.min(iw,ih*16/9);gw.style.width=w+'px';gw.style.height=(w*9/16)+'px';gw.style.setProperty('--u',(w/100)+'px');rotEl.style.display=ih>iw?'flex':'none'}
-function refit(){fit();setTimeout(fit,150);setTimeout(fit,450);setTimeout(fit,1000)}
-addEventListener('resize',refit);addEventListener('orientationchange',refit);addEventListener('pageshow',refit);document.addEventListener('visibilitychange',refit);if(window.visualViewport)visualViewport.addEventListener('resize',refit);fit();
+var mqP=(typeof matchMedia==='function')?matchMedia('(orientation: portrait)'):{matches:false};
 
 var s=5;
 function rnd(){s=(s*1664525+1013904223)>>>0;return s/4294967296}
@@ -1036,9 +1035,8 @@ else{cx.save();cx.translate(Math.floor(b.x)+(b.face>0?0:b.w),Math.floor(b.y));cx
 var last=0,acc=0;
 function frame(ts){
 requestAnimationFrame(frame);
-if(innerWidth!==fitW||innerHeight!==fitH)fit();
 var dt=Math.min(ts-last,100);last=ts;
-if(rotEl.style.display==='flex'||paused){acc=0;if(paused)render();return}
+if(mqP.matches||paused){acc=0;if(paused)render();return}
 acc+=dt;while(acc>=16.667){acc-=16.667;update()}
 render()}
 buildArt();buildArt3();buildArt4();initFX();
