@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="mr-build" content="edcc684112">
 <title>Midnight Run</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1849,6 +1850,15 @@ buildArt();buildArt3();buildArt4();buildArtSea();buildArtHW();buildArtAB();build
 loadGame();setUI(false);
 requestAnimationFrame(frame);
 
+</script>
+<script>
+(function(){var B='edcc684112',busy=false;if(!/^https?:/.test(location.protocol))return;
+function go(n){location.replace(location.pathname+'?b='+n)}
+function idle(){return typeof state==='undefined'||state==='title'||state==='over'||state==='win'||state==='market'||state==='brief'}
+function chk(){if(busy||(document.visibilityState&&document.visibilityState!=='visible'))return;busy=true;
+fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){busy=false;var m=t.match(/name="mr-build" content="([^"]+)"/);if(m&&m[1]!==B&&location.search.indexOf('b='+m[1])<0){if(idle())go(m[1]);else window.__mrUpd=m[1]}}).catch(function(){busy=false})}
+document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk);window.addEventListener('focus',chk);setTimeout(chk,1200);
+setInterval(function(){if(window.__mrUpd&&idle())go(window.__mrUpd)},1500)})();
 </script>
 </body>
 </html>
