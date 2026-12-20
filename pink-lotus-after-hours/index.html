@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="mr-build" content="3">
+<meta name="mr-build" content="4">
 <title>Pink Lotus Run - After Hours</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Pink Lotus Run is a landscape touch-screen pixel-art platformer. You play a trench-coat secret agent in a gloomy, rainy cyberpunk city, stomping enemies, then swim underwater, cross a volcano, race a hoverbike through a burning city, sneak into a foggy arctic base and slip through a neon pleasure house. Dark green neon, a helicopter searchlight and a synthwave soundtrack. Think Super Mario meets Blade Runner and GoldenEye.">
@@ -1849,6 +1849,7 @@ const assetMap={"agent":"data:image/webp;base64,UklGRujCAwBXRUJQVlA4WAoAAAAQAAAA
 // Draw at world scale. No simulation state or gameplay random numbers are used here.
 function noirArt(art,reduced){
   function scene(){
+    // Background shows are composited after the sky.
     const im=art['scene'+level], speed=[0,.085,.05,.055,.14,.054][level];
     const offset=camX*speed, tile=370, first=Math.floor(offset/tile);
     for(let j=first;j<=first+1;j++){
@@ -1860,6 +1861,7 @@ function noirArt(art,reduced){
       const h=(i*31+t*(i%3+1)*.18)%150;
       R(cx,(i*79+4000-camX*.42+Math.sin(h/12)*6)%320,155-h,.55,1.3,i%2?'#ffcf72':'#ff6427')
     }
+    nightlifeStrip()
     if(level===4)drawRain()
   }
   const cuts=[[86,65,245,305],[421,121,390,191],[826,44,415,337],[9,502,410,246],[423,510,408,228],[859,503,373,230],[11,923,404,232],[471,894,320,302],[880,892,316,303]];
@@ -1935,6 +1937,87 @@ function noirArt(art,reduced){
       glw(cx,50,-3,24,'255,159,39',.38+.09*Math.sin(tick*.07));cx.restore()
     }
   }
+  // Scenic layer only. Stagger the performances by street address.
+  function nightlifeStrip(){
+    const offset=camX*[0,.36,.29,.32,.48,.33,.55][level];
+    const color=['','#ff3993','#4fffe9','#ff823b','#ff52da','#9adfff','#ffb55c'][level];
+    const names=['','LACE  NOIR','SIRENS','HELLFIRE','EYES ON','STEAM','VELVET'];
+    const sub=['','AFTER DARK','DIVE CLUB','CABARET','THE ROAD','HOT TUB','VIP'];
+    const sin=Math.sin;
+    function line(c,w,...xy){
+      cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(xy[0],xy[1])
+      for(let i=2;i<xy.length;i+=2)cx.lineTo(xy[i],xy[i+1])
+      cx.stroke()
+    }
+    function oval(x,y,a,b,c){
+      cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,a,b,0,0,6.29);cx.fill()
+    }
+    function dancer(x,q,mirror){
+      const ink='#200b26',s=sin(q),hip=3*s,h=24+1.4*sin(2*q),neck=-1.4*s;
+      cx.save();cx.translate(x,0);cx.scale(mirror,1);cx.lineCap='round'
+      line('#ffda9e',1,6,0,6,42)
+      line(ink,3,hip-2,h,-4+s,32,-3,40)
+      line(ink,2.4,hip+1,h,5+s,29,2,40)
+      oval(hip,h,5,4,ink);line(ink,5,hip,h,neck,14)
+      oval(neck,15,5,3.4,ink)
+      line(ink,2,neck-3,14,-7,10+3*s,neck-2,5)
+      line(ink,2,neck+2,14,5,16+s,6,7+2*s)
+      oval(neck,9,3.6,4.5,ink);oval(neck-3,10,2.5,5,ink)
+      line(color,.75,neck-2,12,neck+2,12)
+      if(level===3)for(let d of [-1,1])line(ink,1.7,neck+d*2,7,neck+d*4,3)
+      cx.restore()
+    }
+    const start=Math.floor((offset-66)/165)
+    for(let j=start;j<=start+3;j++){
+      const x=205+j*165-offset
+      if(x<-55||x>375)continue
+      const time=reduced&&reduced.matches?31:t+600+j*43
+      const q=time*.057,stage=j%2!==0||level===6
+      const y=level===6?30:stage?54:31
+      cx.save();cx.translate(x,y)
+      const w=stage?30:48
+      if(level!==6){
+        for(let side of [-1,1])R(cx,side*(w-8),42,2,48,'#100e20bc')
+        line('#211123',1,-w+8,43,w-8,67,-w+8,80)
+      }
+      R(cx,-w-2,-2,w*2+4,47,'#150923')
+      R(cx,-w-1,-1,2*w+2,45,color)
+      R(cx,-w,0,w*2,43,'#210c29')
+      if(stage){
+        R(cx,-w,0,2*w,42,G(cx,0,0,0,42,[[0,'#380f46'],[.65,color],[1,'#ffae83']]))
+        for(let d of [-1,1]){
+          const k=13*d+sin(q*.6)*9
+          cx.fillStyle='#fff5d333';cx.beginPath();cx.moveTo(20*d,0);cx.lineTo(k-8,42);cx.lineTo(k+8,42);cx.fill()
+          dancer(d*11,q+d*.96,d)
+        }
+        if(level===1){
+          for(let k=0;k<8;k++)R(cx,-30,k*5,60,1.3+sin(.4*q),'#35112a')
+        }else if(level===5){
+          R(cx,-30,21,60,21,'#cefcff88')
+          for(let k=0;k<3;k++)glw(cx,15*k-15,21+6*sin(q+k),14,'230,255,255',.6)
+          neon(cx,'KISS ME',0,33,'italic bold 8px serif','#cf1247',2,'center')
+        }else{
+          const fold=6+13*Math.pow(.5+.5*sin(q*.48),3)
+          for(let d of [-1,1])for(let k=0;k<fold;k+=2)R(cx,d*(29-k)-1,0,2,42,k%4?'#a70f46':'#600f34')
+        }
+      }else{
+        cx.save();cx.translate(-48,0);cx.scale(.43,.43)
+        portrait(([0,0,2,1,4,3][level]+j/2)%5,time);cx.restore()
+        R(cx,-5,0,53,43,G(cx,0,0,0,43,[[0,'#190922'],[.55,color+'44'],[1,'#160a25']]))
+        neon(cx,names[level],21,18,'bold 8px monospace',color,5,'center')
+        neon(cx,sub[level],21,28,'bold 7px monospace','#fff2c8',3,'center')
+        for(let k=0;k<9;k++)R(cx,1+k*5,35,3,1,(Math.floor(time/5)+k)%4?color:'#fff')
+        if(level===4)for(let k=0;k<12;k++)R(cx,-4+k*4,3+k%2*3,4,3,'#ffcfff')
+      }
+      if(level===2)for(let k=0;k<9;k++){
+        const u=(time*.32+k*13)%58
+        oval(-w+5+(k*17)%(2*w-8)+sin(q+k)*2,43-u,1,1.3,'#baffff99')
+      }
+      for(let k=0;k<2*w;k+=5)R(cx,k-w,-1,1.3,1.2,(Math.floor(time/5)+k)%3?color:'#fff5db')
+      R(cx,-w,0,2*w,43,'#15042724')
+      cx.restore()
+    }
+  }
   function title(){
     cx.drawImage(art.scene1,0,0,W,H);
     cx.fillStyle=G(cx,0,0,0,H,[[0,'#03040a22'],[.52,'#09061666'],[.84,'#080412f5'],[1,'#080412']]);cx.fillRect(0,0,W,H);
@@ -1954,7 +2037,7 @@ function noirArt(art,reduced){
     txt('V2.4',12,147,'bold 6px monospace','#ffd7ec','left');
     if(best)txt('BEST '+best,310,148,'7px monospace','#ffd560','right')
   }
-  return {scene,unit,bike,ground,gallery,title}
+  return {nightlifeStrip,scene,unit,bike,ground,gallery,title}
 }
 ;'use strict';
 // This module only reads game state. All distances are in the original world units.
@@ -1986,6 +2069,7 @@ const lotus = (() => {
     for(let x=offset;x<W;x+=W)cx.drawImage(art.club,x,-7,W,187);
     R(cx,0,0,W,140,'rgba(19,0,24,.27)');
     R(cx,0,140,W,1,'#ff9acb');
+    noir.nightlifeStrip()
   }
   function detail(sx,sy,sw,sh,x,y,w,h){
     cx.drawImage(art.reference,sx,sy,sw,sh,x,y,w,h);
@@ -2138,7 +2222,7 @@ if(typeof location!=='undefined' && location.protocol==='https:'){
       if(!res.ok||!res.body)return;
       const reader=res.body.getReader(), bytes=await reader.read();reader.cancel();
       const v=new TextDecoder().decode(bytes.value).match(/name="mr-build" content="([0-9]+)"/);
-      if(v&&Number(v[1])>3&&state==='title')location.replace(url.href)
+      if(v&&Number(v[1])>4&&state==='title')location.replace(url.href)
     }catch(_){}
   }
   document.addEventListener('visibilitychange',checkBuild);
