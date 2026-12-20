@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="mr-build" content="1">
+<meta name="mr-build" content="2">
 <title>Pink Lotus Run - After Hours</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Pink Lotus Run is a landscape touch-screen pixel-art platformer. You play a trench-coat secret agent in a gloomy, rainy cyberpunk city, stomping enemies, then swim underwater, cross a volcano, race a hoverbike through a burning city, sneak into a foggy arctic base and slip through a neon pleasure house. Dark green neon, a helicopter searchlight and a synthwave soundtrack. Think Super Mario meets Blade Runner and GoldenEye.">
@@ -467,7 +467,7 @@ sfx(e.t==='m'?'boom':'stomp');shake=e.t==='m'?6:2;
 puff(e.x,e.y,e.t==='a'?18:10,e.t==='a'?'#b8ff9a':'#ffe14d',3.5)}
 
 
-function winGame(){settleStreak();ctrSettle();cigOwned=false;saveGame();state='win';overT=0;bossMus=false;sfx('win');try{if(score>best){best=score;localStorage.setItem('afterhours_best',String(best))}}catch(e){}}
+function winGame(){settleStreak();ctrSettle();cigOwned=false;saveGame();state='win';overT=0;night.reveal();bossMus=false;sfx('win');try{if(score>best){best=score;localStorage.setItem('afterhours_best',String(best))}}catch(e){}}
 function buildL3(){
 var i;world={w:3040};solids=[];ents=[];coins=[];vols=[];bullets=[];bolts=[];
 [[0,420],[464,336],[860,320],[1330,320],[1706,294],[2150,890]].forEach(function(g){solids.push({x:g[0],y:GY,w:g[1],h:40,k:'g'})});
@@ -619,7 +619,7 @@ t++;if(state==="night"){night.tick();return}readInput();
 if(state==='play'){lvT++;comboTick();ctrTime();if(level===1)updL1();else if(level===2)updL2();else if(level===3)updL3();else if(level===4)updL4();else if(level===5)updL5();else updL6();night.step()}
 else if(state==='hack')updHack();
 else if(state==='brief'){var b0=briefShown();briefT++;if(b0<briefLen&&briefShown()>b0&&t%3===0)sfx('tick')}
-else if(state==='gun'){gunT--;if(gunT<=0)openMarket(transNext)}
+else if(state==='gun'){gunT--;if(gunT<=0){openMarket(transNext);night.reveal()}}
 else if(state==='over'||state==='win'){overT++;if(state==='over'&&overT===1)resetRun()}
 for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;if(p.life<=0)parts.splice(i,1)}
 updFloats();updRain();if(level===2)updSea();if(state!=='title'&&state!=='market'&&state!=='brief'){if(level===4)amb4();else if(level===5)amb5()}
@@ -2138,7 +2138,7 @@ if(typeof location!=='undefined' && location.protocol==='https:'){
       if(!res.ok||!res.body)return;
       const reader=res.body.getReader(), bytes=await reader.read();reader.cancel();
       const v=new TextDecoder().decode(bytes.value).match(/name="mr-build" content="([0-9]+)"/);
-      if(v&&Number(v[1])>1&&state==='title')location.replace(url.href)
+      if(v&&Number(v[1])>2&&state==='title')location.replace(url.href)
     }catch(_){}
   }
   document.addEventListener('visibilitychange',checkBuild);
@@ -2197,7 +2197,7 @@ function nightlife(art){
  try{Object.assign(data,JSON.parse(localStorage.getItem('afterhours_club_v1')||'{}'))}catch{}
  function save(){try{localStorage.setItem('afterhours_club_v1',JSON.stringify(data))}catch{}}
  const count=()=>Object.keys(data.cards).length
- let page='',back='',tab=0,sel=0,areas=[],posters=[],heat=0,iced=false,notice='',ttl=0,answer='',shopMsg='',beat=0,hits=0,tapped=false,judge='',near=false,entries=[],chosen=-1
+ let page='',back='',tab=0,sel=0,areas=[],heat=0,iced=false,notice='',ttl=0,answer='',shopMsg='',beat=0,hits=0,tapped=false,judge='',near=false,entries=[],chosen=-1
  const box=(x,y,w,h,color)=>R(cx,x,y,w,h,color)
  const label=(s,x,y,z=7,color=white,al='left')=>txt(s,x,y,'bold '+z+'px monospace',color,al)
  function button(x,y,w,h,s,cb,col=pink,z=7){
@@ -2227,7 +2227,7 @@ function nightlife(art){
   cx.drawImage(art.scene1,0,0,320,180);shade()
   box(0,0,320,180,G(cx,0,0,300,0,[[0,'#0b0418ee'],[.6,'#1b061986'],[1,'#16031233']]))
   for(let i=0;i<3;i++){cx.save();cx.translate(194+40*i,69+(i===1?-10:0));cx.rotate((i-1)*.15);card([0,27,19][i],-35,-46,72,92,true);cx.restore()}
-  label('18+   /   NIGHT SHIFT',12,17,6,gold)
+  label('18+   /   WARDROBE EDITION',12,17,6,gold)
   cx.save();cx.translate(14,42);cx.transform(1,0,-.13,1,0,0)
   neon(cx,'PINK LOTUS',0,0,'900 18px monospace',pink,12)
   neon(cx,'RUN',0,38,'900 44px monospace',white,9)
@@ -2242,11 +2242,89 @@ function nightlife(art){
   label('BLACK MARKET',272,168,9,white,'center')
  }
  function reset(){
-  heat=ttl=0;iced=false;near=false;chosen=-1;entries=[];areas=[]
+  bag.clear();fresh.clear();returnPage='album';heat=ttl=0;iced=false;near=false;chosen=-1;entries=[];areas=[]
  }
- function spots(){
-  const n=level-1,d=arena.x0,ids=[0,1,2,3,4].filter(i=>i!==host[n])
-  return ids.map((i,j)=>[j===0?155:Math.floor(d*[0,.29,.57,.84][j]),n*5+i])
+ const routes=[
+  [[114,125],[667,67],[1100,124],[1560,107],[2180,124]],
+  [[170,74],[683,45],[1220,111],[1780,52],[2490,99]],
+  [[112,125],[627,79],[960,107],[1558,124],[2372,76]],
+  [[293,125],[1430,86],[2590,123],[3580,106],[4640,122]],
+  [[120,125],[795,85],[1320,123],[1980,86],[2640,118]],
+  [[175,99],[645,126],[1250,124],[1900,119],[2480,124]]
+ ]
+ // One half of each hand-pixelled sprite. Mirror around the clasp.
+ const patterns=[
+ ['..g......','..h......','..h......','..h......','..hpp....','.phhhp...','.phhppp..','gppppppsg','gspppppsg','.gssppsg.','..ggggg..'],
+ ['.........','.........','g........','pg......g','.gggggggg','..phhpppp','..spppppp','...sppppp','.....sppp','......spp','.......sg'],
+ ['...g.....','...h.....','..ghp....','..phpp...','.phhppp..','.phpppps.','gpppppps.','gssppppsg','.ggggggg.','..g....g.','.......g.'],
+ ['..g......','..ghpp...','.phhhpp.g','.phpppppg','..sppspgp','...gpppgp','...gpppgp','...gpppgp','..gspppgp','..gssppgp','..ggggggg','...g...g.'],
+ ['..ghh....','..gphh...','.gpphpg..','.psppppg.','.pspppppg','.pspppppg','.sspppppg','..spppppg','..spppppg','..gpppppg','..ggggggg'],
+ ['..hh.....','.phpp....','.phpp....','.phppp...','.spppph..','..spppg..','..sppg...','..gppg...','..gppg...','..gppg...','..gggg...']
+ ]
+ const items=[
+ ['Rose bra','Violet briefs','Red bikini','Lace bra','Gold briefs'],
+ ['Sailor bikini','Dive suit','Silk shirt','Rose briefs','Reef bikini'],
+ ['Rouge bikini','Bow bra','Lava briefs','Onyx bra','Sun bikini'],
+ ['Rider jacket','Violet bra','Moto jacket','Lace briefs','Race suit'],
+ ['Snow jacket','Ice corset','Fur jacket','Spy gloves','Silver bra'],
+ ['Show corset','Pearl bra','Red gloves','Lace corset','Gold corset']]
+ const cuts=[[0,1,2,0,1],[2,3,4,1,2],[2,0,1,0,2],[4,0,4,1,3],[4,3,4,5,0],[3,0,5,3,3]]
+ const dyes=['ff4282','a759ff','ff3a45','764061','ffbf30','ff3750','b947ee','fff0d7','fc4473','10d8cd','fa3947','e32051','ff685c','642342','ff9128','e92e92','aa5bee','e05049','782557','944782','ff70b9','b6baff','ffebc5','444079','d8e7ff','fc3964','f6adff','eb2741','883c70','ffba38']
+ function garment(k,x,y,size){
+  const rows=patterns[cuts[Math.floor(k/5)][k%5]],colors={g:'#ffda72',p:'#'+dyes[k],h:'#fff1ee',s:'#762454'}
+  cx.save();cx.translate(x,y);cx.scale(size,size)
+  for(let outline of [true,false])for(let j=0;j<rows.length;j++)for(let i=0;i<9;i++){
+   let col=colors[rows[j][i]];if(!col)continue
+   for(let u of [i-9,8-i]){
+    if(outline)cx.fillStyle='#1f0823',cx.fillRect(u-1,j-7,3,3)
+    else cx.fillStyle=col,cx.fillRect(u,j-6,1.04,1.04)
+   }
+  }
+  cx.restore()
+ }
+ let bag=new Set(),fresh=new Set(),returnPage='album'
+ function spots(){return routes[level-1].map(([x,y],i)=>[x,(level-1)*5+i,y])}
+ function collect(k){
+  if(bag.has(k))return
+  bag.add(k);sfx('pickup')
+  if(!data.cards[k]){addWallet(2);score+=100}
+  toast(items[level-1][k%5].toUpperCase()+'   '+bag.size+'/5')
+ }
+ function reveal(){
+  tab=level-1;fresh=new Set()
+  for(const k of bag)if(!data.cards[k]){data.cards[k]=true;fresh.add(k)}
+  save();open('rewards')
+ }
+ function inspect(k,from){sel=k;page='portrait';returnPage=from}
+ function rewards(){
+  box(0,0,320,180,'#100516e5')
+  label('LEVEL '+level+' CLEAR',10,17,11,gold)
+  label('WARDROBE  '+bag.size+'/5',309,17,8,mint,'right')
+  label(fresh.size?fresh.size+' NEW IN YOUR ALBUM':bag.size?'ALREADY IN YOUR ALBUM':'NO CLOTHING FOUND',10,31,7,white)
+  for(let i=0;i<5;i++){
+   const k=tab*5+i,x=11+61*i,got=bag.has(k)
+   if(got){
+    card(k,x,39,53,66,true)
+    box(x,94,53,11,'#16071bef');label(names[i],x+26,102,7,white,'center')
+    areas.push([x,37,54,101,()=>inspect(k,'rewards')])
+   }else{
+    box(x,39,53,66,'#39223ee0');label('?',x+26,76,19,'#a7759e','center')
+    label('MISSED',x+26,99,6,'#ddb3ca','center')
+   }
+   garment(k,x+26,117,1.35);label(items[tab][i],x+26,135,6.1,got?gold:'#bda6b9','center')
+  }
+  label(bag.size?'Tap a card to enlarge it.':'Replay to find all five pieces.',10,160,7,white)
+  button(208,146,102,25,'CONTINUE >',leave,mint,8)
+ }
+ function pickups(){
+  for(const [p,k,y] of spots()){
+   const x=p-camX,cy=y+2*Math.sin(t*.06+k)
+   if(bag.has(k)||x< -20||x>340)continue
+   glw(cx,x,cy,22,'255,52,160',.6)
+   garment(k,x,cy,1.17)
+   let f=1.8+1.4*Math.sin(t*.11+k)
+   box(x+10-f,cy-7,2*f,.9,gold);box(x+10,cy-7-f,.9,2*f,white)
+  }
  }
  function rooms(){return level===6?[370,2070]:[level===4?1180:365]}
  function portrait(i,x,y,w,h){
@@ -2257,13 +2335,6 @@ function nightlife(art){
  function world(){
   if(!arena||arena.on)return
   const n=level-1
-  for(let [x,k] of spots()){
-   x-=camX;if(x<-35||x>355)continue
-   const y=level===2?31:38
-   box(x-23,y-3,46,62,'#120b1ce6');card(k,x-19,y,38,47,true)
-   if((n===0||n===5)&&(t+k*37)%240>144)portrait(k%5,x-19,y,38,47)
-   label(data.cards[k]?'COLLECTED':'PIN-UP',x,y+55,6,data.cards[k]?mint:gold,'center')
-  }
   rooms().forEach((pos,i)=>{
    let x=pos-camX;if(x<-58||x>378)return
    let y=43;box(x-51,y-2,102,68,neonColors[n]);venue(n,x-50,y-1,100,66)
@@ -2279,19 +2350,15 @@ function nightlife(art){
   })
  }
  function toast(s){notice=s;ttl=95}
- function unlock(k){
-  if(data.cards[k])return
-  data.cards[k]=true;save();sfx('pickup');addWallet(2);score+=100
-  toast(names[k%5].toUpperCase()+'  /  '+count()+' OF 30  +2 COINS')
- }
  function step(){
   if(state!=='play'||!arena||arena.on){near=false;heat=0;return}
   if(ttl>0)ttl--
   const x=P.x+P.w/2
   let watching=false
-  for(const [p,k] of spots()){
+  for(const [p,k,y] of spots()){
    const dist=p-x
-   if(Math.abs(dist)<28)unlock(k)
+   if(bag.has(k))continue
+   if(Math.abs(dist)<P.w/2+12&&P.y<=y+10&&P.y+P.h>=y-10){collect(k);continue}
    if(Math.abs(dist)<98&&dist*(P.face||1)>0&&!P.hid6&&(level===4?P.rv<-.2:Math.abs(inp.x)<.18))watching=true
   }
   heat=Math.max(0,heat+(watching?(data.perks[0]?.5:1):-2.5))
@@ -2306,6 +2373,8 @@ function nightlife(art){
  function hud(){
   areas=[]
   if(state!=='play'||paused||arena.on)return
+  pickups()
+  box(95,17,32,10,'#160618e6');garment((level-1)*5,101,22,.54);label(bag.size+'/5',109,24,7,gold)
   box(35,17,56,10,'#160618e6');label('HEAT',38,24,6,gold)
   box(56,20,32,4,'#50213b');box(56,20,heat*32/135,4,pink)
   if(near)button(113,43,94,19,chosen===1?'ENCORE [E]':'SECRET ROOM [E]',enter,gold)
@@ -2320,7 +2389,7 @@ function nightlife(art){
  }
  function enter(){
   if(!near||paused||state!=='play')return
-  tab=level-1;open(chosen===1?'showIntro':'talk');unlock(tab*5+host[tab]);heat=0
+  tab=level-1;open(chosen===1?'showIntro':'talk');heat=0
  }
  function reply(i){
   const q=scripts[tab],good=i===q[3]||data.perks[1]
@@ -2352,6 +2421,7 @@ function nightlife(art){
  function show(){
   areas=[];box(0,0,320,180,ink)
   venue(tab,0,0,320,210);shade()
+  if(page==='rewards'){rewards();return}
   if(page==='album'||page==='portrait'){
    box(0,0,320,180,'#11071bd9')
    if(page==='album'){
@@ -2360,8 +2430,8 @@ function nightlife(art){
     for(let j=0;j<6;j++)button(10+50*j,26,45,17,'LV '+(j+1),()=>tab=j,j===tab?pink:white)
     for(let i=0;i<5;i++){
      let k=tab*5+i,x=11+61*i
-     if(data.cards[k]){card(k,x,52,53,67,true);areas.push([x,52,53,82,()=>{sel=k;page='portrait'}])}
-     else{box(x,52,53,67,'#44213a');label('?',x+26,92,18,gold,'center');label(i===host[tab]?'ROOM':'ROUTE',x+26,111,6,white,'center')}
+     if(data.cards[k]){card(k,x,52,53,67,true);areas.push([x,52,53,82,()=>inspect(k,'album')])}
+     else{box(x,52,53,67,'#44213a');garment(k,x+26,80,2);label(items[tab][i],x+26,111,6,white,'center')}
      label(names[i],x+26,131,7,white,'center')
     }
     label(locations[tab].toUpperCase(),160,151,9,mint,'center')
@@ -2369,10 +2439,10 @@ function nightlife(art){
    }else{
     card(sel,16,10,126,158,true)
     label(names[sel%5].toUpperCase(),158,29,15,gold)
-    label(locations[tab].toUpperCase(),159,43,7,mint)
+    label(items[tab][sel%5].toUpperCase()+' / LV '+(tab+1),159,43,7,mint)
     
     portrait(sel%5,187,49,92,92)
-    button(162,148,142,22,'BACK TO ALBUM',()=>page='album',white)
+    button(162,148,142,22,returnPage==='album'?'BACK TO ALBUM':'BACK TO REWARDS',()=>page=returnPage,white)
    }
   }else if(page==='gear'){
    box(0,0,320,180,'#11071bd9');label('BLACK MARKET / PERKS',10,19,10,gold)
@@ -2388,9 +2458,9 @@ function nightlife(art){
    label(shopMsg||'Permanent upgrades for every run.',160,166,7,white,'center')
   }else if(page==='guide'){
    box(0,0,320,180,'#100516e8');label('NIGHT SHIFT  /  FIELD NOTES',12,21,11,gold);button(254,7,56,18,'BACK',leave,white)
-   ;['Drag left side to move. Tap JUMP or FIRE on the right.','Keyboard: arrows to move, Space to jump, X to fire.','Pass four posters per level to collect cards and coins.','Tap SECRET ROOM or press E near a venue for card five.','Standing still facing a poster fills HEAT. Move to cool off.','Full heat costs 50 points and ends your streak.','Spend coins on permanent perks in the Black Market.','Level 6: win the VIP pass and find the encore backstage.'].forEach((s,i)=>label(s,12,41+17*i,7,i%2?white:mint))
+   ;['Drag left side to move. Tap JUMP or FIRE on the right.','Keyboard: arrows to move, Space to jump, X to fire.','Touch five glowing garments on each mission route.','Finish to reveal matching cards. E enters secret rooms.','Facing an item while idle fills HEAT. Move to cool off.','Full heat costs 50 points and ends your streak.','Spend coins on permanent perks in the Black Market.','Level 6: win the VIP pass and find the encore backstage.'].forEach((s,i)=>label(s,12,41+17*i,7,i%2?white:mint))
   }else if(page==='talk'||page==='answer'){
-   const q=scripts[tab],i=host[tab];card(tab*5+i,8,22,107,134,true)
+   const q=scripts[tab],i=host[tab];portrait(i,7,35,109,109)
    box(121,5,195,170,'#14091bec')
    label(locations[tab].toUpperCase(),130,20,8,gold)
    label(tab===5?'THE LOTUS FIVE':names[i].toUpperCase(),130,39,13,pink)
@@ -2400,7 +2470,7 @@ function nightlife(art){
    if(tab===5&&page==='answer')button(129,112,179,22,'PLAY THE ENCORE',()=>page='showIntro',gold)
    button(129,147,179,20,'RETURN TO MISSION',leave,mint)
   }else{
-   for(let j=0;j<5;j++){let y=28+Math.sin(beat*.105+j)*5;card(25+j,13+60*j,y,52,65,true)}
+   for(let j=0;j<5;j++){let y=28+Math.sin(beat*.105+j)*5;portrait(j,13+60*j,y,52,52)}
    label('THE LOTUS FIVE  /  ENCORE',160,15,9,gold,'center')
    if(page==='show')portrait(Math.floor(beat/60)%5,134,27,52,64)
    box(0,102,320,78,'#100317ed')
@@ -2423,11 +2493,12 @@ function nightlife(art){
  addEventListener('keydown',e=>{
   if(e.repeat)return
   if(e.code==='KeyE'&&state==='play')enter()
-  if(state==='night'&&e.code==='Escape')leave()
+  if(state==='night'&&e.code==='Escape'){if(page==='portrait')page=returnPage;else leave()}
+  if(state==='night'&&page==='rewards'&&e.code==='Enter')leave()
   if(state==='night'&&page==='show'&&e.code==='Space')hit()
  })
  function market(){areas=[];button(137,6,78,18,'PERKS',()=>open('gear'),gold)}
- return {reset,step,hud,show,world,click,market,title,tick}
+ return {reveal,reset,step,hud,show,world,click,market,title,tick}
 }
 
 const night=nightlife(lotus.art);
